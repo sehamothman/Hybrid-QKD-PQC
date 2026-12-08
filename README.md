@@ -1,8 +1,10 @@
-# SWE517 — Information Security
+# Hybrid Key Exchange for Quantum-Safe Communications
 
-I share everything I learned in **SWE 517 (Information Security)** graduate course at Sakarya University.
+Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptographic keys that neither technology can achieve alone.
+
+- **`Based on ITU-T Technical Report XSTR.hyb-qsafe (June 2026)`**
 
 ## Contents
 
-- **`Experiments/`** Practical implementations and experimental findings.
+- **`Experiments/`** Practical implementations and experimental findings related to qkd and pqc.
 - **`Mindmaps and Notes/`** Visual mind maps and summaries.
