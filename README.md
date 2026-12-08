@@ -4,7 +4,8 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 
 - **`Based on ITU-T Technical Report XSTR.hyb-qsafe (June 2026)`**
 
-Link : [https://www.itu.int/dms_pub/itu-t/opb/tut/T-TUT-ICTS-2026-5-PDF-E.pdf]
+
+![Project Plan](/Mindmaps%20and%20Notes/hybrid-qkd-pqc.ProjectPlan.png)
 
 ## Contents
 
