@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid Key Exchange</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0;
+         display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+  .card { width: 88%; max-width: 380px; text-align: center; }
+  h1 { font-size: 1.6rem; margin: 0 0 .4rem; }
+  p { color: #94a3b8; }
+  input, textarea, button { width: 100%; box-sizing: border-box; font-size: 1.1rem;
+         padding: .9rem; border-radius: 12px; border: 0; margin-top: .8rem; font-family: inherit; }
+  textarea { height: 110px; resize: none; }
+  button { background: #38bdf8; color: #0f172a; font-weight: 700; }
+  button.eve { background: #ef4444; color: #fff; }
+  button:disabled { opacity: .5; }
+  .view { display: none; } .view.on { display: block; }
+  .big { font-size: 3rem; margin: .5rem 0; }
+  .msg { background: #1e293b; padding: 1rem; border-radius: 12px; font-size: 1.3rem;
+         word-wrap: break-word; margin-top: 1rem; }
+  .alert { color: #f87171; font-weight: 700; min-height: 1.5rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div id="v-join" class="view on">
+    <h1>Hybrid Key Exchange</h1>
+    <p>QKD + CRYSTALS-Kyber</p>
+    <input id="name" placeholder="Your nickname" maxlength="20">
+    <button id="joinBtn">Join</button>
+  </div>
+
+  <div id="v-waiting" class="view">
+    <div class="big">⏳</div>
+    <h1>Waiting for a partner…</h1>
+  </div>
+
+  <div id="v-alice" class="view">
+    <h1>You are Alice, the sender</h1>
+    <p>Your partner is <b class="partner"></b></p>
+    <textarea id="text" placeholder="Type a secret message" maxlength="200"></textarea>
+    <button id="sendBtn">Send securely</button>
+    <button class="eve eveBtn">Play Eve: tap the line</button>
+    <div class="alert" id="aliceInfo"></div>
+  </div>
+
+  <div id="v-bob" class="view">
+    <h1>You are Bob, the receiver</h1>
+    <p>Your partner is <b class="partner"></b></p>
+    <div class="msg" id="inbox">Incoming message…</div>
+    <button class="eve eveBtn">Play Eve: tap the line</button>
+    <div class="alert" id="bobInfo"></div>
+  </div>
+
+  <div id="v-left" class="view">
+    <h1>Your partner left</h1>
+    <button onclick="location.reload()">Find a new partner</button>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  const socket = io();
+  const $ = id => document.getElementById(id);
+  let role = null;
+
+  function show(view) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    $("v-" + view).classList.add("on");
+  }
+  function info(text) {
+    $(role === "alice" ? "aliceInfo" : "bobInfo").textContent = text;
+  }
+
+  $("joinBtn").onclick = () => socket.emit("join", { name: $("name").value.trim() });
+
+  socket.on("waiting", () => show("waiting"));
+
+  socket.on("role", data => {
+    role = data.role;
+    document.querySelectorAll(".partner").forEach(el => el.textContent = data.partner);
+    show(role);
+  });
+
+  $("sendBtn").onclick = () => {
+    const text = $("text").value.trim();
+    if (!text) return;
+    $("sendBtn").disabled = true;
+    info("Exchanging keys…");
+    socket.emit("send_message", { text });
+  };
+
+  document.querySelectorAll(".eveBtn").forEach(btn =>
+    btn.onclick = () => socket.emit("eve"));
+  socket.on("eve_ready", () => info("Eve is listening to the next message…"));
+
+  socket.on("eve_detected", data =>
+    info("Eavesdropper detected! Error rate " + data.qber + "%. Key discarded, retrying…"));
+
+  socket.on("delivered", () => {
+    $("sendBtn").disabled = false;
+    $("text").value = "";
+    info("");
+    $("aliceInfo").textContent = "Delivered securely ✔";
+  });
+
+  socket.on("received", data => {
+    $("inbox").textContent = data.text;
+    info("");
+  });
+
+  socket.on("partner_left", () => show("left"));
+</script>
+</body>
+</html>

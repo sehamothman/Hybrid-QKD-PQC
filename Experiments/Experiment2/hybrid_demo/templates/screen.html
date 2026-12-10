@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hybrid Key Exchange - Live</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem 2rem;
+         background: #0f172a; color: #e2e8f0; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  h1 { margin: 0; font-size: 2rem; }
+  header p { color: #94a3b8; margin: .3rem 0 0; font-size: 1.1rem; }
+  #qr { background: #fff; padding: 10px; border-radius: 12px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+          gap: 1rem; margin-top: 1.5rem; }
+  .pair { background: #1e293b; border-radius: 14px; padding: 1rem 1.2rem;
+          border: 3px solid #334155; transition: border-color .3s, background .3s; }
+  .pair h2 { margin: 0 0 .6rem; font-size: 1.2rem; }
+  .row { display: flex; justify-content: space-between; color: #94a3b8;
+         font-size: .95rem; padding: .15rem 0; }
+  .row b { color: #e2e8f0; font-family: ui-monospace, monospace; }
+  .status { margin-top: .6rem; font-weight: 700; }
+  .cipher { font-family: ui-monospace, monospace; font-size: .75rem; color: #64748b;
+            word-break: break-all; margin-top: .4rem; max-height: 2.4em; overflow: hidden; }
+  .pair.ok { border-color: #22c55e; }
+  .pair.armed { border-color: #f59e0b; }
+  .pair.aborted { border-color: #ef4444; background: #450a0a; animation: flash .4s 4; }
+  @keyframes flash { 50% { background: #991b1b; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Hybrid Key Exchange: QKD + CRYSTALS-Kyber</h1>
+    <p>Scan to join: <span id="url"></span></p>
+  </div>
+  <div id="qr"></div>
+</header>
+<div id="grid"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // QR code of the phone page (same address as this page, without /screen)
+  const joinUrl = location.origin + "/";
+  document.getElementById("url").textContent = joinUrl;
+  new QRCode(document.getElementById("qr"), { text: joinUrl, width: 130, height: 130 });
+
+  const socket = io();
+  socket.on("connect", () => socket.emit("screen_join"));
+  const grid = document.getElementById("grid");
+  const card = id => document.getElementById("pair-" + id);
+
+  function row(label, cls) {
+    const r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = "<span>" + label + "</span><b class='" + cls + "'>–</b>";
+    return r;
+  }
+  function set(el, cls, value) { el.querySelector("." + cls).textContent = value; }
+
+  socket.on("pair_created", p => {
+    if (card(p.session)) return;
+    const el = document.createElement("div");
+    el.className = "pair";
+    el.id = "pair-" + p.session;
+    const title = document.createElement("h2");
+    title.textContent = p.alice + "  →  " + p.bob;     // textContent = safe
+    el.append(title,
+      row("QKD sifted bits", "sifted"),
+      row("QKD error rate", "qber"),
+      row("Kyber ciphertext", "kyber"),
+      row("Session key", "key"));
+    const status = document.createElement("div");
+    status.className = "status";
+    status.textContent = "Paired, waiting for a message";
+    const cipher = document.createElement("div");
+    cipher.className = "cipher";
+    el.append(status, cipher);
+    grid.append(el);
+  });
+
+  socket.on("eve_armed", d => {
+    const el = card(d.session); if (!el) return;
+    el.className = "pair armed";
+    el.querySelector(".status").textContent = "Eve is on the line…";
+  });
+
+  socket.on("exchange", r => {
+    const el = card(r.session); if (!el) return;
+    set(el, "sifted", r.sifted + " / " + r.qubits);
+    set(el, "qber", r.qber + " %");
+    if (r.status === "aborted") {
+      el.className = "pair aborted";
+      set(el, "kyber", "–"); set(el, "key", "discarded");
+      el.querySelector(".status").textContent = "EAVESDROPPER DETECTED - key discarded";
+      el.querySelector(".cipher").textContent = "";
+    } else {
+      el.className = "pair ok";
+      set(el, "kyber", r.kyber_ct_bytes + " bytes");
+      set(el, "key", r.key_fingerprint + "…");
+      el.querySelector(".status").textContent = "Message delivered securely";
+      el.querySelector(".cipher").textContent = "What Eve sees: " + r.ciphertext;
+    }
+  });
+
+  socket.on("pair_removed", d => { const el = card(d.session); if (el) el.remove(); });
+</script>
+</body>
+</html>
