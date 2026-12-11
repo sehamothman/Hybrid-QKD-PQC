@@ -14,7 +14,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 
 ## Current Status:
 ### Experiment1:Hybrid Key Combiner Comparison
-**Status:** Completed
+
 This experiment compares two hybrid key combination methods:
 - XOR
 - HKDF Cascade
