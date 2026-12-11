@@ -1,0 +1,5 @@
+pip install numpy pandas matplotlib streamlit cryptography pqcrypto
+python main.py          # Run
+python experiments.py   # Performance Experiments
+python security.py      # Security Experiments
+streamlit run app.py    # UI
