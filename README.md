@@ -31,4 +31,4 @@ Both methods combine a simulated BB84 key with an ML-KEM-768 shared secret to ge
 
 4. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
 
-### Experiment 2 — Upcoming ().
+### Experiment 2: Upcoming ().
