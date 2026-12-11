@@ -13,7 +13,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 - **`Mindmaps and Notes/`** Visual mind maps and summaries.
 
 ## Current Status:
-### Experiment1:Hybrid Key Combiner Comparison
+### Experiment1:Hybrid Key Combiner Comparison (To run experiment 1 check howToRun_Experiment1.txt)
 
 This experiment compares two hybrid key combination methods:
 - XOR
