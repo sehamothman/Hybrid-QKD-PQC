@@ -17,9 +17,13 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 
 
 -- Limitations of Experiment 1 : --
+
 1- There is no channel noise and no eavesdropper, so the QBER is always 0%. Error correction and privacy amplification are not implemented.
+
 2- The avalanche results follow from the design (XOR is linear, HKDF is hash-based) and are not proof of cryptographic security.
+
 3- The key-compromise test uses a single random guess, so it is a demonstration, not a security analysis.
+
 4-Memory measurements cover Python-tracked allocations only, not memory used natively by OpenSSL inside HKDF.
 
 
