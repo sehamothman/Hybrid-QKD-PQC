@@ -57,8 +57,9 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > **Play Eve:** either participant can launch an intercept-resend attack on the quantum channel. The QBER rises to about 25%, the attack is detected, the key is discarded and a fresh exchange is run.
 
 > [!TIP]
-> To run this experiment, see `howToRun_Experiment1.txt`.
-> Open `http://localhost:5000/screen` for the projected screen and `http://localhost:5000/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`.
+>1. To run this experiment, see `howToRun_Experiment1.txt`.
+
+>2. Open `http://localhost:5000/screen` for the projected screen and `http://localhost:5000/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`.
 
 <details>
 <summary><b>📁 Files</b></summary>
