@@ -1,0 +1,3 @@
+cd Experiments/Experiment2/hybrid_demo
+pip install -r requirements.txt
+python app.py
