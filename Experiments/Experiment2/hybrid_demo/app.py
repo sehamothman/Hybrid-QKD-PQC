@@ -5,14 +5,14 @@ Run:    python app.py
 Phones: http://<address>:5000/          (join, get a role, send / receive)
 Screen: http://<address>:5000/screen    (the page you project)
 
-
 1- terminal 1 : ngrok http 5000
 2- terminal 2 : python app.py
 """
 import secrets
 
-from flask import Flask, render_template, request
+
 from flask_socketio import SocketIO, emit, join_room
+from flask import Flask, render_template, request
 
 from hybrid import run_exchange
 
