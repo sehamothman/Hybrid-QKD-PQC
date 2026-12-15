@@ -12,15 +12,12 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 - **`Experiments/`** Practical implementations and experimental findings related to qkd and pqc.
 - **`Mindmaps and Notes/`** Visual mind maps and summaries.
 
-## Current Status:
+## Current Status
 
-
-![Experiment 1](https://img.shields.io/badge/Experiment_1-Complete-2ea44f?style=for-the-badge)
-![Experiment 2](https://img.shields.io/badge/Experiment_2-Live_Demo-8957e5?style=for-the-badge)
-
-![BB84](https://img.shields.io/badge/QKD-BB84_(simulated)-1f6feb)
-![ML-KEM-768](https://img.shields.io/badge/PQC-ML--KEM--768-d29922)
-![Python](https://img.shields.io/badge/Python-3.10+-3776ab?logo=python&logoColor=white)
+| Experiment | Topic | Status |
+|---|---|---|
+| 1 | Hybrid Key Combiner Comparison | ✅ Completed |
+| 2 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress |
 
 ---
 
