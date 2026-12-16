@@ -15,7 +15,7 @@ RESULTS.mkdir(exist_ok=True)
 st.title('Hybrid QKD–PQC Laboratory')
 st.caption('BB84 simulation · ML-KEM-768 · XOR vs. HKDF Cascade')
 page = st.sidebar.radio('Navigation', ['Overview', 'Key Establishment', 'Performance Analysis', 'Security Analysis', 'Experimental Results'])
-st.sidebar.info('Research prototype — ideal classical BB84 simulation, not a deployed QKD system.')
+st.sidebar.info('Research prototype — classical BB84 simulation with optional channel noise and eavesdropping, not a deployed QKD system.')
 
 if page == 'Overview':
     st.header('System architecture')
@@ -26,11 +26,14 @@ elif page == 'Key Establishment':
     st.header('Generate shared keys')
     bits = st.selectbox('Transmitted BB84 bits', [1024, 2048, 4096, 8192], index=1)
     selected = st.multiselect('Combination methods', list(METHODS), default=list(METHODS))
+    noise = st.slider('Channel noise (%)', 0, 15, 0) / 100
+    eve = st.slider('Qubits intercepted by Eve (%)', 0, 100, 0) / 100
+    st.caption('Above 11% QBER the session is aborted. Noisy sessions need more transmitted bits to yield a 256-bit key.')
     if st.button('Generate hybrid keys', type='primary', disabled=not selected):
         st.session_state.pop('key_result', None)
         try:
             start = time.perf_counter_ns()
-            aq, bq, qber = bb84(num_bits=bits)
+            aq, bq, qber = bb84(num_bits=bits, noise=noise, eve_fraction=eve)
             ap, bp = generate_pqc_key()
             if aq != bq or ap != bp:
                 raise ValueError('Input key agreement failed.')

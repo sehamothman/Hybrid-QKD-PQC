@@ -2,4 +2,5 @@ pip install numpy pandas matplotlib streamlit cryptography pqcrypto
 python main.py          # Run
 python experiments.py   # Performance Experiments
 python security.py      # Security Experiments
+python channel_experiment.py   # QKD noise and eavesdropping experiment
 streamlit run app.py    # UI
