@@ -63,11 +63,11 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > - **Partial leakage:** an attacker who knows the PQC key and half of the QKD key bits predicts 75% of the XOR hybrid key, and 50% (no information) for the hash-based combiners.
 > - **Structure:** XOR and XOR + HKDF return one fixed key when both inputs are equal, and the same key when the inputs are swapped. The other six combiners do neither.
 
-![Combiner security results](Experiments/Experiment2/results/security.png)
+![Combiner security results](/Experiments/Exteriment2/results/security.png)
 
 *(a) Share of hybrid key bits changed after one bit of the QKD or PQC key is flipped; points are means over 5000 key pairs, bars one standard deviation. (b) Share of hybrid key bits an attacker predicts when the PQC key and part of the QKD key are known; 1000 key pairs per level.*
 
-![Combiner performance](Experiments/Experiment2/results/performance.png)
+![Combiner performance](/Experiments/Exteriment2/results/performance.png)
 
 > [!WARNING]
 > **Limitations**
