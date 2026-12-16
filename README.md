@@ -10,13 +10,14 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 ## Contents
 
 - **`Experiments/`** Practical implementations and experimental findings related to qkd and pqc.
+- **`Interactive (QKD+PQC)/`**  Live Interactive Hybrid Key Exchange Demo.
 - **`Mindmaps and Notes/`** Visual mind maps and summaries.
 
 ## Current Status
 
-| Experiment | Topic | Status |
+| | Topic | Status |
 |---|---|---|
-| 1 | Hybrid Key Combiner Comparison | ✅ Completed |
+| 1 | Experiment 1 : Hybrid Key Combiner Comparison | ✅ Completed |
 | 2 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress |
 
 ---
@@ -47,7 +48,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > 3. **Key Compromise:** The experiment uses a single random guess to demonstrate key compromise behavior rather than conducting a comprehensive security analysis.
 > 4. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
 
-### 📡 Experiment 2: Live Interactive Hybrid Key Exchange Demo
+### 📡 Interactive (QKD+PQC): Live Interactive Hybrid Key Exchange Demo
 
 > [!NOTE]
 > A live web demo in which the audience takes part in a hybrid key exchange from their phones.
@@ -63,7 +64,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > **Play Eve:** either participant can launch an intercept-resend attack on the quantum channel. The QBER rises to about 25%, the attack is detected, the key is discarded and a fresh exchange is run.
 
 > [!TIP]
->1. To run this experiment, see `howToRun_Experiment2.txt`.
+>1. To run this experiment, see `howToRun_Interactiveversion.txt`.
 
 >2. Open `http://localhost:5000/screen` for the projected screen and `http://localhost:5000/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`.
 
