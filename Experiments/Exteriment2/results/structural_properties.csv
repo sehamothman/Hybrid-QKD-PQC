@@ -1,0 +1,9 @@
+Method,Distinct_keys_from_equal_inputs,Same_key_after_swap_percent,Same_key_after_equal_flips_percent
+XOR,1,100.0,100.0
+XOR + HKDF,1,100.0,100.0
+SHA-256 Concat,1000,0.0,0.0
+SHA3-256 Concat,1000,0.0,0.0
+HMAC-SHA256,1000,0.0,0.0
+KMAC256,1000,0.0,0.0
+HKDF Concat,1000,0.0,0.0
+HKDF Cascade,1000,0.0,0.0

@@ -1,0 +1,4 @@
+pip install pandas matplotlib cryptography pycryptodome
+python combiners.py     # Show one hybrid key from each of the eight methods
+python performance.py   # Performance Experiments (time and memory)
+python security.py      # Security Experiments (avalanche, partial leakage, structural properties)
