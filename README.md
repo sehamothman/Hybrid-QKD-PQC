@@ -20,23 +20,32 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 | 2 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress |
 
 ---
-
 ### 🔬 Experiment 1: Hybrid Key Combiner Comparison
 
 > [!NOTE]
 > This experiment compares two hybrid key combination methods, **XOR** and **HKDF Cascade**. Both combine a simulated BB84 key with an ML-KEM-768 shared secret to generate a single 256-bit hybrid key.
+>
+> The BB84 simulation includes channel noise, an intercept-resend eavesdropper, QBER estimation with an 11% abort threshold, error correction and privacy amplification.
 
 > [!TIP]
 > To run this experiment, see `howToRun_Experiment1.txt`.
 
+> [!IMPORTANT]
+> **QKD channel results** (2048 qubits per session, 200 sessions per setting)
+> - **Full eavesdropping is always detected:** when Eve intercepts every qubit, the QBER averages 25% and every session is aborted.
+> - **Light eavesdropping stays below the alarm:** under about 30% interception the 11% threshold rarely fires, and the key shrinks or is not produced at all.
+> - **Noise reduces the key:** the secret bits per session fall from about 735 with no noise to about 250 at 4% noise, just under the 256 bits required.
+
+![QKD channel results](Experiments/Experiment1/results/qkd_channel.png)
+
+*(a) Estimated QBER against the share of qubits Eve intercepts. (b) Share of sessions that raise the QBER alarm or establish a 256-bit key. (c) Secret bits remaining after error correction against channel noise; aborted sessions count as zero.*
+
 > [!WARNING]
 > **Limitations**
-> 1. **Ideal QKD Simulation:** Channel noise and eavesdropping are not simulated. Consequently, the Quantum Bit Error Rate (QBER) remains 0%. Error correction and privacy amplification are not implemented.
+> 1. **Simplified QKD Post-Processing:** Error correction is a simplified Cascade without backtracking, and privacy amplification uses Toeplitz hashing with an asymptotic key-length estimate. Finite-key effects, photon loss and authentication of the classical channel are not modelled.
 > 2. **Avalanche Effect:** The observed results reflect the mathematical properties of XOR and HKDF. They do not constitute proof of cryptographic security.
 > 3. **Key Compromise:** The experiment uses a single random guess to demonstrate key compromise behavior rather than conducting a comprehensive security analysis.
 > 4. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
-
----
 
 ### 📡 Experiment 2: Live Interactive Hybrid Key Exchange Demo
 
