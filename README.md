@@ -116,3 +116,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > 3. **No Authentication:** The BB84 classical channel and the ML-KEM public key are not authenticated, so a man-in-the-middle attack is not prevented.
 > 4. **Not End-to-End:** The server performs both Alice's and Bob's computations and therefore sees all keys and messages. The phones act only as an interface.
 > 5. **Demonstration-Grade Implementation:** The demo uses the educational `kyber-py` library and the Flask development server, keeps all sessions in memory and was not tested with a large audience.
+
+
+## KEY Findings: 
+- 1-
