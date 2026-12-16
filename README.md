@@ -17,8 +17,9 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 
 | | Topic | Status |
 |---|---|---|
-| 1 | Experiment 1 : Hybrid Key Combiner Comparison | ✅ Completed |
-| 2 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress |
+| 1 | Experiment 1 : Hybrid Key Combiner Comparison | ✅ Completed|
+| 2 | Experiment 2 : Extended Hybrid Key Combiner Comparison | ✅ Completed|
+| 3 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress|
 
 ---
 ### 🔬 Experiment 1: Hybrid Key Combiner Comparison
@@ -47,6 +48,34 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > 2. **Avalanche Effect:** The observed results reflect the mathematical properties of XOR and HKDF. They do not constitute proof of cryptographic security.
 > 3. **Key Compromise:** The experiment uses a single random guess to demonstrate key compromise behavior rather than conducting a comprehensive security analysis.
 > 4. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
+
+### 🧪 Experiment 2: Extended Hybrid Key Combiner Comparison
+
+> [!NOTE]
+> This experiment extends Experiment 1 from two combiners to eight: **XOR**, **XOR + HKDF**, **SHA-256 Concat**, **SHA3-256 Concat**, **HMAC-SHA256**, **KMAC256**, **HKDF Concat** and **HKDF Cascade**. Each takes two 256-bit keys and returns one 256-bit hybrid key.
+
+> [!TIP]
+> To run this experiment, see `howToRun_Experiment2.txt`.
+
+> [!IMPORTANT]
+> **Security results**
+> - **Avalanche:** flipping one input bit changes 0.39% of the XOR key (one bit) and 49.9 to 50.1% of the key for the seven hash-based combiners.
+> - **Partial leakage:** an attacker who knows the PQC key and half of the QKD key bits predicts 75% of the XOR hybrid key, and 50% (no information) for the hash-based combiners.
+> - **Structure:** XOR and XOR + HKDF return one fixed key when both inputs are equal, and the same key when the inputs are swapped. The other six combiners do neither.
+
+![Combiner security results](Experiments/Experiment2/results/security.png)
+
+*(a) Share of hybrid key bits changed after one bit of the QKD or PQC key is flipped; points are means over 5000 key pairs, bars one standard deviation. (b) Share of hybrid key bits an attacker predicts when the PQC key and part of the QKD key are known; 1000 key pairs per level.*
+
+![Combiner performance](Experiments/Experiment2/results/performance.png)
+
+> [!WARNING]
+> **Limitations**
+> 1. **Statistical Evidence:** The tests show how the combiners behave on random inputs. They do not constitute proof of cryptographic security.
+> 2. **Simple Attacker Model:** The attacker knows bits at random positions and makes a single random guess for the rest. Adaptive and brute-force attacks are not modelled.
+> 3. **Ideal Inputs:** The combiners receive independent, uniformly random 32-byte keys rather than the outputs of the BB84 simulation and ML-KEM-768.
+> 4. **No Context Binding:** None of the combiners include the ML-KEM ciphertext, public key or a session identifier, as standardized hybrid key derivation does.
+> 5. **Performance Measurement:** Timings include Python interpreter overhead, and memory covers Python-tracked allocations only.
 
 ### 📡 Interactive (QKD+PQC): Live Interactive Hybrid Key Exchange Demo
 
