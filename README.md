@@ -84,10 +84,10 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 
 | Step | What happens |
 |:---:|---|
-| 1️⃣ | Participants scan a QR code and are paired automatically: the first to join becomes **Alice** (sender), the second becomes **Bob** (receiver). |
-| 2️⃣ | Alice types a secret message. The server runs a simulated BB84 exchange and an ML-KEM-768 key encapsulation. |
-| 3️⃣ | Both keys are combined with HKDF-SHA256 into a 256-bit session key, and the message is encrypted with AES-256-GCM. |
-| 4️⃣ | Bob's phone shows the decrypted message. The projected screen shows the QBER, Kyber ciphertext size, key fingerprint and ciphertext, but never the message. |
+| 1️ | Participants scan a QR code and are paired automatically: the first to join becomes **Alice** (sender), the second becomes **Bob** (receiver). |
+| 2️ | Alice types a secret message. The server runs a simulated BB84 exchange and an ML-KEM-768 key encapsulation. |
+| 3️ | Both keys are combined with HKDF-SHA256 into a 256-bit session key, and the message is encrypted with AES-256-GCM. |
+| 4️ | Bob's phone shows the decrypted message. The projected screen shows the QBER, Kyber ciphertext size, key fingerprint and ciphertext, but never the message. |
 
 > [!CAUTION]
 > **Play Eve:** either participant can launch an intercept-resend attack on the quantum channel. The QBER rises to about 25%, the attack is detected, the key is discarded and a fresh exchange is run.
