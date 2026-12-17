@@ -125,14 +125,17 @@ def send_message(data):
     report = run_exchange(message)                # clean run with a fresh key
     report["session"] = session_id
     emit("exchange", public(report), to="screen")
+    emit("keys", report["alice_keys"], to=s["alice"]["sid"])   # own phone only
+    emit("keys", report["bob_keys"], to=s["bob"]["sid"])
     emit("received", {"text": report["plaintext"], "from": s["alice"]["name"]},
          to=s["bob"]["sid"])
     emit("delivered", to=s["alice"]["sid"])
 
 
 def public(report):
-    """What the big screen may see: everything EXCEPT the secret message."""
-    return {k: v for k, v in report.items() if k != "plaintext"}
+    """What the big screen may see: no secret message and no full keys."""
+    private = ("plaintext", "alice_keys", "bob_keys")
+    return {k: v for k, v in report.items() if k not in private}
 
 
 # ---------------- someone closes the page ----------------

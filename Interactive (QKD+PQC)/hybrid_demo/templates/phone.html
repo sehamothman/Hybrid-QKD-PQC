@@ -6,8 +6,19 @@
 <title>Hybrid Key Exchange</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0;
-         display: flex; min-height: 100vh; align-items: center; justify-content: center; }
-  .card { width: 88%; max-width: 380px; text-align: center; }
+         display: flex; min-height: 100vh; padding: 1.2rem 0; box-sizing: border-box; }
+  .card { width: 88%; max-width: 380px; text-align: center; margin: auto; }
+  .keys { display: none; margin-top: 1.4rem; text-align: left; }
+  .keys.on { display: block; }
+  .keys h2 { font-size: 1rem; margin: 0 0 .5rem; text-align: center; }
+  .key { background: #1e293b; border-radius: 10px; padding: .6rem .8rem; margin-top: .5rem;
+         border-left: 4px solid #38bdf8; }
+  .key.pqc { border-left-color: #2dd4bf; }
+  .key.hybrid { border-left-color: #a78bfa; }
+  .key span { display: block; font-size: .85rem; color: #94a3b8; }
+  .key code { display: block; font-family: ui-monospace, monospace; font-size: .78rem;
+              word-break: break-all; margin-top: .25rem; color: #e2e8f0; }
+  .keys p { font-size: .85rem; text-align: center; margin: .7rem 0 0; }
   h1 { font-size: 1.6rem; margin: 0 0 .4rem; }
   p { color: #94a3b8; }
   input, textarea, button { width: 100%; box-sizing: border-box; font-size: 1.1rem;
@@ -55,6 +66,14 @@
     <div class="alert" id="bobInfo"></div>
   </div>
 
+  <div id="keys" class="keys">
+    <h2>Your keys for this message</h2>
+    <div class="key"><span>1. QKD key (BB84)</span><code id="k-qkd"></code></div>
+    <div class="key pqc"><span>2. PQC key (ML-KEM-768)</span><code id="k-kyber"></code></div>
+    <div class="key hybrid"><span>3. Hybrid key = HKDF(key 1 + key 2)</span><code id="k-hybrid"></code></div>
+    <p>Your partner's phone shows the same three keys.</p>
+  </div>
+
   <div id="v-left" class="view">
     <h1>Your partner left</h1>
     <button onclick="location.reload()">Find a new partner</button>
@@ -71,6 +90,13 @@
   function show(view) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
     $("v-" + view).classList.add("on");
+    if (view !== "alice" && view !== "bob") $("keys").classList.remove("on");
+  }
+  function showKeys(qkd, kyber, hybrid) {
+    $("k-qkd").textContent = qkd;
+    $("k-kyber").textContent = kyber;
+    $("k-hybrid").textContent = hybrid;
+    $("keys").classList.add("on");
   }
   function info(text) {
     $(role === "alice" ? "aliceInfo" : "bobInfo").textContent = text;
@@ -98,8 +124,12 @@
     btn.onclick = () => socket.emit("eve"));
   socket.on("eve_ready", () => info("Eve is listening to the next message…"));
 
-  socket.on("eve_detected", data =>
-    info("Eavesdropper detected! Error rate " + data.qber + "%. Key discarded, retrying…"));
+  socket.on("eve_detected", data => {
+    info("Eavesdropper detected! Error rate " + data.qber + "%. Key discarded, retrying…");
+    showKeys("discarded", "not started", "discarded");
+  });
+
+  socket.on("keys", k => showKeys(k.qkd, k.kyber, k.hybrid));
 
   socket.on("delivered", () => {
     $("sendBtn").disabled = false;

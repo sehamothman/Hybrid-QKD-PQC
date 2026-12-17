@@ -94,6 +94,16 @@ def run_exchange(message, eve=False):
     alice_session = combine(qkd["alice_key"], alice_kyber)
     bob_session = combine(qkd["bob_key"], bob_kyber)
     report["key_fingerprint"] = alice_session.hex()[:16]
+    report["qkd_fingerprint"] = qkd["alice_key"].hex()[:16]
+    report["kyber_fingerprint"] = alice_kyber.hex()[:16]
+
+    # The full keys, for each participant's own phone only
+    report["alice_keys"] = {"qkd": qkd["alice_key"].hex(),
+                            "kyber": alice_kyber.hex(),
+                            "hybrid": alice_session.hex()}
+    report["bob_keys"] = {"qkd": qkd["bob_key"].hex(),
+                          "kyber": bob_kyber.hex(),
+                          "hybrid": bob_session.hex()}
 
     # ---- 4. Alice encrypts, Bob decrypts ---------------------------------
     nonce = secrets.token_bytes(12)

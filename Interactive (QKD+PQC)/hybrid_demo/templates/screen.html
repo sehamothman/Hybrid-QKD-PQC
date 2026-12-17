@@ -69,7 +69,9 @@
       row("QKD sifted bits", "sifted"),
       row("QKD error rate", "qber"),
       row("Kyber ciphertext", "kyber"),
-      row("Session key", "key"));
+      row("QKD key", "qkdkey"),
+      row("PQC key", "pqckey"),
+      row("Hybrid key", "key"));
     const status = document.createElement("div");
     status.className = "status";
     status.textContent = "Paired, waiting for a message";
@@ -92,12 +94,15 @@
     if (r.status === "aborted") {
       el.className = "pair aborted";
       set(el, "kyber", "–"); set(el, "key", "discarded");
+      set(el, "qkdkey", "discarded"); set(el, "pqckey", "–");
       el.querySelector(".status").textContent = "EAVESDROPPER DETECTED - key discarded";
       el.querySelector(".cipher").textContent = "";
     } else {
       el.className = "pair ok";
       set(el, "kyber", r.kyber_ct_bytes + " bytes");
       set(el, "key", r.key_fingerprint + "…");
+      set(el, "qkdkey", r.qkd_fingerprint + "…");
+      set(el, "pqckey", r.kyber_fingerprint + "…");
       el.querySelector(".status").textContent = "Message delivered securely";
       el.querySelector(".cipher").textContent = "What Eve sees: " + r.ciphertext;
     }
