@@ -95,7 +95,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > [!TIP]
 >1. To run this experiment, see `howToRun_Interactiveversion.txt`.
 
->2. Open `http://localhost:5000/screen` for the projected screen and `http://localhost:5000/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`.
+>2. Open `http://localhost:5000/screen` for the projected screen and `https://pursuit-outshine-clover.ngrok-free.dev/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`.
 
 <details>
 <summary><b>📁 Files</b></summary>
