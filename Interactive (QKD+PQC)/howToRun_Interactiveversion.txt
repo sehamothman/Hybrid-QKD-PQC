@@ -1,3 +1,10 @@
-cd Experiments/Experiment2/hybrid_demo
+cd Experiments/Interactive (QKD+PQC)/hybrid_demo/
 pip install -r requirements.txt
-python app.py
+
+
+in first terminal run: python app.py
+
+on other terminal run : ngrok http 5000.
+
+on main device to see what is happening in the background Open: http://localhost:5000/screen or https://pursuit-outshine-clover.ngrok-free.dev/screen
+On devices that will contact with each other like classical Alice and Bob can join the link: https://pursuit-outshine-clover.ngrok-free.dev/

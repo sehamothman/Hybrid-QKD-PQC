@@ -41,7 +41,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   // QR code of the phone page (same address as this page, without /screen)
-  const joinUrl = location.origin + "/";
+  const joinUrl = {{ join_url|tojson }} || location.origin + "/";
   document.getElementById("url").textContent = joinUrl;
   new QRCode(document.getElementById("qr"), { text: joinUrl, width: 130, height: 130 });
 

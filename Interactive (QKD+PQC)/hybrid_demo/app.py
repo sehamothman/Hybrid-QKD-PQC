@@ -8,7 +8,9 @@ Screen: http://<address>:5000/screen    (the page you project)
 1- terminal 1 : ngrok http 5000
 2- terminal 2 : python app.py
 """
+import json
 import secrets
+import urllib.request
 
 
 from flask_socketio import SocketIO, emit, join_room
@@ -30,9 +32,22 @@ def phone():
     return render_template("phone.html")
 
 
+def public_url():
+    """Ask the ngrok running on this laptop for its public address."""
+    try:
+        with urllib.request.urlopen(
+                "http://127.0.0.1:4040/api/tunnels", timeout=0.5) as reply:
+            for tunnel in json.load(reply)["tunnels"]:
+                if tunnel["public_url"].startswith("https"):
+                    return tunnel["public_url"] + "/"
+    except Exception:
+        pass
+    return ""          # ngrok is not running: the page uses its own address
+
+
 @app.route("/screen")
 def screen():
-    return render_template("screen.html")
+    return render_template("screen.html", join_url=public_url())
 
 
 # ---------------- the big screen ----------------

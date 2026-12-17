@@ -120,3 +120,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 
 ## KEY Findings: 
 - 1-
+- 2-
+- 3- 
+- 4-
+- 5-
