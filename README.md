@@ -118,7 +118,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 > 5. **Demonstration-Grade Implementation:** The demo uses the educational `kyber-py` library and the Flask development server, keeps all sessions in memory and was not tested with a large audience.
 
 
-## KEY Findings: 
+## Final Key Findings: 
 - 1-
 - 2-
 - 3- 
