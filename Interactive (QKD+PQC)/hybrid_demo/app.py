@@ -138,7 +138,7 @@ def public(report):
     return {k: v for k, v in report.items() if k not in private}
 
 
-# ---------------- someone closes the page ----------------
+# ---------------- someone closes the page : when a partner disconnects the connection should end! ----------------
 @socketio.on("disconnect")
 def disconnect():
     global waiting
