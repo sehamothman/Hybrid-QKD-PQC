@@ -5,7 +5,34 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 - **`Based on ITU-T Technical Report XSTR.hyb-qsafe (June 2026)`**
 
 
-![Project Plan](/Mindmaps%20and%20Notes/hybrid-qkd-pqc.ProjectPlan.png)
+
+```mermaid
+flowchart TD
+    QKD["QKD<br/>BB84 Simulation"]
+    PQC["PQC<br/>ML-KEM-512"]
+    XOR["XOR"]
+    HKDF["HKDF Cascade"]
+    EVAL["Comparative Evaluation<br/>Security & Performance"]
+
+    QKD -->|256 bits| XOR
+    QKD -->|256 bits| HKDF
+    PQC -->|256 bits| XOR
+    PQC -->|256 bits| HKDF
+
+    XOR --> EVAL
+    HKDF --> EVAL
+
+    classDef qkd fill:#D5E8DF,stroke:#729E89,color:#203D30;
+    classDef pqc fill:#F3DCD5,stroke:#C38F80,color:#59382F;
+    classDef combiner fill:#E5DFF2,stroke:#A495C1,color:#403354;
+    classDef evaluation fill:#DCE8F3,stroke:#829FBA,color:#29435B;
+
+    class QKD qkd;
+    class PQC pqc;
+    class XOR,HKDF combiner;
+    class EVAL evaluation;
+```
+
 
 ## Contents
 
