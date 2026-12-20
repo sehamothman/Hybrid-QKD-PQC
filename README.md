@@ -9,7 +9,7 @@ Combining QKD and Post-Quantum Cryptography (Kyber) to establish secure cryptogr
 ```mermaid
 flowchart TD
     QKD["QKD<br/>BB84 Simulation"]
-    PQC["PQC<br/>ML-KEM-512"]
+    PQC["PQC<br/>ML-KEM-768"]
     XOR["XOR"]
     HKDF["HKDF Cascade"]
     EVAL["Comparative Evaluation<br/>Security & Performance"]
