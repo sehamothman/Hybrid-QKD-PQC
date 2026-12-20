@@ -1,0 +1,9 @@
+pip install numpy pandas matplotlib streamlit cryptography pqcrypto qiskit qiskit-aer
+python main.py          # Run
+python experiments.py   # Performance Experiments
+python security.py      # Security Experiments
+python channel_experiment.py   # QKD noise and eavesdropping experiment
+python bb84_qiskit.py          # BB84 as Qiskit quantum circuits (prints an example circuit)
+python qiskit_validation.py    # Compare the classical and the Qiskit simulators
+python bb84_interactive.py     # Step-by-step BB84 in the terminal: you play Alice and Bob
+streamlit run app.py    # UI
