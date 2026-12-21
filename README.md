@@ -56,8 +56,20 @@ flowchart TD
 >
 > The BB84 simulation includes channel noise, an intercept-resend eavesdropper, QBER estimation with an 11% abort threshold, error correction and privacy amplification.
 
+**Two versions of the BB84 simulation**
+
+The BB84 protocol is implemented twice, in two folders under `Experiments/Experiment1/`:
+
+| Folder | How the qubits are simulated | Used for |
+|---|---|---|
+| `QKD_probability-based version/` | **Classical probabilities** in Python and NumPy. No quantum circuits are built: every measurement outcome is drawn with the probability quantum theory gives (same basis returns the bit, different basis returns a random bit). | The full experiment: combiner comparison, performance, security, channel study and the web interface. It is fast enough for thousands of sessions. |
+| `QKD_qiskit_version/` | **Quantum circuits** in Qiskit, run on the Qiskit Aer simulator: X and H gates for Alice, a mid-circuit measurement for the intercept-resend attack, a depolarizing channel for noise, then an H gate and a measurement for Bob. | Validating the probability-based model, and a step-by-step BB84 walkthrough in the terminal (`bb84_interactive.py`). |
+| `Basics/` | Not a BB84 simulation: short stand-alone examples of the individual key combiners. | Reference. |
+
+Random basis selection, key sifting, error correction and privacy amplification are identical in both versions. Only the transmission and measurement of the qubits differs.
+
 > [!TIP]
-> To run this experiment, see `howToRun_Experiment1.txt`.
+> To run each version, see the `howToRun_Experiment1.txt` file inside its folder.
 
 > [!IMPORTANT]
 > **QKD channel results** (2048 qubits per session, 200 sessions per setting)
@@ -65,16 +77,27 @@ flowchart TD
 > - **Light eavesdropping stays below the alarm:** under about 30% interception the 11% threshold rarely fires, and the key shrinks or is not produced at all.
 > - **Noise reduces the key:** the secret bits per session fall from about 735 with no noise to about 250 at 4% noise, just under the 256 bits required.
 
-![QKD channel results](Experiments/Experiment1/results/qkd_channel.png)
+![QKD channel results](Experiments/Experiment1/QKD_probability-based%20version/results/qkd_channel.png)
 
 *(a) Estimated QBER against the share of qubits Eve intercepts. (b) Share of sessions that raise the QBER alarm or establish a 256-bit key. (c) Secret bits remaining after error correction against channel noise; aborted sessions count as zero.*
 
+> [!IMPORTANT]
+> **The two versions agree** (2048 qubits per session, 50 sessions per setting and version)
+> - Over ten settings of eavesdropping and channel noise, the error rates of the probability-based model and the Qiskit circuits differ by at most 0.40 percentage points, which is within random variation.
+> - Both follow the theoretical prediction, for example 25% errors when Eve intercepts every qubit.
+> - The Qiskit version is about 40 times slower, which is why the probability-based version is used for the large experiments.
+
+![Simulator validation](Experiments/Experiment1/QKD_qiskit_version/results/qiskit_validation.png)
+
+*Error rate of the sifted bits for the probability-based model and the Qiskit circuits; points are means over 50 sessions, bars one standard deviation, and the dashed line is the theoretical prediction.*
+
 > [!WARNING]
 > **Limitations**
-> 1. **Simplified QKD Post-Processing:** Error correction is a simplified Cascade without backtracking, and privacy amplification uses Toeplitz hashing with an asymptotic key-length estimate. Finite-key effects, photon loss and authentication of the classical channel are not modelled.
-> 2. **Avalanche Effect:** The observed results reflect the mathematical properties of XOR and HKDF. They do not constitute proof of cryptographic security.
-> 3. **Key Compromise:** The experiment uses a single random guess to demonstrate key compromise behavior rather than conducting a comprehensive security analysis.
-> 4. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
+> 1. **Simulation Only:** Both BB84 versions run on a classical computer. The Qiskit version uses a circuit simulator, not quantum hardware, and no photons or optical channel are involved.
+> 2. **Simplified QKD Post-Processing:** Error correction is a simplified Cascade without backtracking, and privacy amplification uses Toeplitz hashing with an asymptotic key-length estimate. Finite-key effects, photon loss and authentication of the classical channel are not modelled.
+> 3. **Avalanche Effect:** The observed results reflect the mathematical properties of XOR and HKDF. They do not constitute proof of cryptographic security.
+> 4. **Key Compromise:** The experiment uses a single random guess to demonstrate key compromise behavior rather than conducting a comprehensive security analysis.
+> 5. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
 
 ### 🧪 Experiment 2: Extended Hybrid Key Combiner Comparison
 
