@@ -4,5 +4,7 @@ python experiments.py          # Performance Experiments (keys from Qiskit BB84 
 python security.py             # Security Experiments (keys from Qiskit BB84 and ML-KEM-768)
 python bb84_qiskit.py          # BB84 as Qiskit quantum circuits (prints an example circuit)
 python qiskit_validation.py    # Compare the probability-based and the Qiskit simulators
-python bb84_interactive.py     # Step-by-step BB84 in the terminal: you play Alice and Bob
-python hybrid_interactive.py   # Step-by-step whole exchange: BB84, ML-KEM-768, XOR and HKDF Cascade, then a live comparison
+python bb84_interactive.py     # Step-by-step BB84 in the terminal: 2048 qubits to one 256-bit key (Enter = random, or type a text file name)
+python bb84_interactive.py --make-files   # Create example files alice_bits.txt, alice_bases.txt, bob_bases.txt
+python hybrid_interactive.py   # Step-by-step whole exchange: BB84, ML-KEM-768, XOR and HKDF Cascade, a live comparison, then graphs in comparative_evaluation
+python evaluation_graphs.py    # Only the comparison graphs (security and performance)

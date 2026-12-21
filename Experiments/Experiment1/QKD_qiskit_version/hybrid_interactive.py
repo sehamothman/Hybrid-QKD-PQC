@@ -2,10 +2,11 @@
 """
 Interactive hybrid key exchange in the terminal.
 
-Part 1: QKD   - BB84, first by hand with a few bits, then a full 256-bit key
+Part 1: QKD   - BB84 step by step, ending with a 256-bit key
 Part 2: PQC   - ML-KEM-768, step by step
 Part 3: Combine the two keys with XOR and with HKDF Cascade
 Part 4: Compare the two combiners live
+Part 5: Save the comparison as graphs (folder comparative_evaluation)
 
 Run:  python hybrid_interactive.py
 """
@@ -18,10 +19,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from pqcrypto.kem.ml_kem_768 import keygen, encaps, decaps
 
 import bb84_interactive
-from bb84_interactive import (
-    ask, ask_number, pause, green, red, cyan, USE_QISKIT
-)
-from bb84 import bb84_run
+from bb84_interactive import ask, ask_number, pause, green, red, cyan
 from combiner import xor_combiner, hkdf_cascade
 
 
@@ -81,54 +79,15 @@ def qkd_part():
 
     print("  Alice and Bob build their first key from quantum states.")
 
-    if not ask("\n  Play a small BB84 round by hand first? (Y/n): "
-               ).lower().startswith("n"):
-        bb84_interactive.main()
-        pause()
+    result = bb84_interactive.run_session()
 
-    print("\n  A real key needs many more qubits than we can type."
-          "\n  The computer now repeats the same steps with 2048 qubits"
-          "\n  and adds error correction and privacy amplification.")
-
-    eve = ask("\n  Should Eve listen on the quantum channel? (y/N): "
-              ).lower().startswith("y")
-
-    while True:
-
-        if USE_QISKIT:
-            from bb84_qiskit import qiskit_channel
-            result = bb84_run(eve_fraction=1.0 if eve else 0.0,
-                              channel=qiskit_channel)
-        else:
-            result = bb84_run(eve_fraction=1.0 if eve else 0.0)
-
-        print()
-        print("  Qubits sent:          ", result["transmitted_bits"])
-        print("  Bases matched (kept): ", result["sifted_bits"])
-        print("  Bits revealed to test:", result["sample_bits"])
-        print("  Error rate (QBER):    ",
-              f"{result['qber'] * 100:.1f} %")
-
-        if result["status"] == "ok":
-            break
-
-        print(red("\n  " + result["reason"]))
-        print(red("  The key is discarded."))
-        print("\n  Alice and Bob start again on a clean channel.")
-        eve = False
-        pause()
-
-    alice_key, bob_key = result["alice_key"], result["bob_key"]
-
-    print(green("\n  No eavesdropper detected."))
-    print("\n  Alice's QKD key:", alice_key.hex())
-    print("  Bob's QKD key:  ", bob_key.hex())
-    print(green("  Keys match:") if alice_key == bob_key
-          else red("  Keys differ:"), alice_key == bob_key)
+    if result is None:
+        print("\n  Alice and Bob start again on a clean channel.\n")
+        result = bb84_interactive.run_session(eve=False, show_steps=False)
 
     pause()
 
-    return alice_key
+    return result["alice_key"]
 
 
 # ----------------------------------------------------------------------
@@ -321,6 +280,31 @@ def compare_part(qkd_key, pqc_key, xor_key, hkdf_key):
           "\n  inputs, at a cost of a few microseconds.\n")
 
 
+def graphs_part(qkd_key, pqc_key):
+
+    part(5, "COMPARATIVE EVALUATION AS GRAPHS")
+
+    print("  The security and performance comparison can be saved as"
+          "\n  three graphs, measured on the keys of this session.")
+
+    if ask("\n  Create the graphs? (Y/n): ").lower().startswith("n"):
+        return
+
+    try:
+        from evaluation_graphs import run_evaluation
+        print("\n  Measuring and drawing...")
+        folder, _ = run_evaluation(qkd_key, pqc_key)
+    except Exception as error:
+        print(red(f"\n  The graphs could not be created: {error}"))
+        return
+
+    print(green("\n  Saved in the folder:"), folder)
+    print("    1_security_avalanche.png   effect of one flipped input bit")
+    print("    2_security_leakage.png     what a partly known key reveals")
+    print("    3_performance_time.png     time per call")
+    print("    summary.csv                the numbers behind the graphs\n")
+
+
 def main():
 
     print(cyan("\n  HYBRID KEY EXCHANGE - INTERACTIVE"))
@@ -330,6 +314,7 @@ def main():
     pqc_key = pqc_part()
     xor_key, hkdf_key = combine_part(qkd_key, pqc_key)
     compare_part(qkd_key, pqc_key, xor_key, hkdf_key)
+    graphs_part(qkd_key, pqc_key)
 
 
 if __name__ == "__main__":
