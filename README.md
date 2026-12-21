@@ -63,8 +63,8 @@ The BB84 protocol is implemented twice, in two folders under `Experiments/Experi
 | Folder | How the qubits are simulated | Used for |
 |---|---|---|
 | `QKD_probability-based version/` | **Classical probabilities** in Python and NumPy. No quantum circuits are built: every measurement outcome is drawn with the probability quantum theory gives (same basis returns the bit, different basis returns a random bit). | The full experiment: combiner comparison, performance, security, channel study and the web interface. It is fast enough for thousands of sessions. |
-| `QKD_qiskit_version/` | **Quantum circuits** in Qiskit, run on the Qiskit Aer simulator: X and H gates for Alice, a mid-circuit measurement for the intercept-resend attack, a depolarizing channel for noise, then an H gate and a measurement for Bob. | Validating the probability-based model, and a step-by-step BB84 walkthrough in the terminal (`bb84_interactive.py`). |
-| `Basics/` | Not a BB84 simulation: short stand-alone examples of the individual key combiners. | Reference. |
+| `QKD_qiskit_version/` | **Quantum circuits** in Qiskit, run on the Qiskit Aer simulator: X and H gates for Alice, a mid-circuit measurement for the intercept-resend attack, a depolarizing channel for noise, then an H gate and a measurement for Bob. |The same experiment with keys from real circuits: full chain, performance and security, plus validation of the probability-based model and a step-by-step BB84 walkthrough in the terminal (`bb84_interactive.py`).|
+| `Basics/` | Not a BB84 simulation: short stand-alone examples of the individual key combiners. | to learn basics. |
 
 Random basis selection, key sifting, error correction and privacy amplification are identical in both versions. Only the transmission and measurement of the qubits differs.
 
