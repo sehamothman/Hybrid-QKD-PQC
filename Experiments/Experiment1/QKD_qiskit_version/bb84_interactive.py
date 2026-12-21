@@ -5,8 +5,20 @@ Interactive BB84 in the terminal.
 You play Alice and Bob: choose the bits and the bases, send the quantum
 states, measure them, compare the bases and build the key step by step.
 
-Run:  python bb84_interactive.py
+to play the interactive version RUN:  python bb84_interactive.py
 """
+
+# BB84 Quantum State Preparation
+#
+# +---------+----------------+----------------+
+# | Basis   | Bit 0          | Bit 1          |
+# +---------+----------------+----------------+
+# | Z (+)   | |0> : No gate  | |1> : X gate   |
+# | X (x)   | |+> : H gate   | |-> : X then H |
+# +---------+----------------+----------------+
+#
+# X gate = Pauli-X gate 0 or 1 state.
+# H gate = Hadamard gate    + or - state.
 
 import os
 import random
