@@ -1,6 +1,6 @@
 # Hybrid Key Exchange for Quantum-Safe Communications
 
-An experimental comparison of hybrid key exchange methods combining simulated Quantum Key Distribution (BB84) and Post-Quantum Cryptography (ML-KEM-768) to derive 256-bit hybrid keys.
+An experimental comparison of hybrid key exchange methods combining simulated Quantum Key Distribution (BB84) and Post-Quantum Cryptography (ML-KEM-768) to derive 256-bit hybrid keys. The project also evaluates BB84 measurement disturbance on real IBM quantum hardware under normal operation and controlled intercept-resend eavesdropping.
 
 **Based on ITU-T Technical Report XSTR.hyb-qsafe (June 2026).**
 
@@ -31,7 +31,7 @@ In ML-KEM-768 the public key is 1184 bytes, the private key 2400 bytes and the c
 
 ## 2. Quantum Key Distribution (QKD): BB84
 
-BB84 establishes a shared key through quantum state preparation, measurement and classical post-processing. This project simulates the quantum channel on a classical computer.
+BB84 establishes a shared key through quantum state preparation, measurement and classical post-processing. Experiment 1 simulates the quantum channel on a classical computer; Experiment 3 emulates BB84 state preparation and measurement on real IBM quantum hardware.
 
 ### Quantum state preparation
 
@@ -97,12 +97,12 @@ sequenceDiagram
     end
 ```
 
-The classical channel is public and must be authenticated in a real BB84 deployment. Authentication is not modelled in this project. The flow above describes Experiment 1 and its terminal walkthroughs, while the live web demo (section 8) uses simplified post-processing.
+The classical channel is public and must be authenticated in a real BB84 deployment. Authentication is not modelled in this project. The flow above describes Experiment 1 and its terminal walkthroughs, while the live web demo (section 9) uses simplified post-processing.
 
 
 ## 3. Hybrid QKD + PQC Architecture
 
-After sections 1 and 2, Alice and Bob each hold two independent 256-bit keys: one from BB84 and one from ML-KEM-768. A hybrid key is derived from both, so that it stays secret as long as at least one of the two is unbroken. Each party combines its own QKD key and ML-KEM shared secret using the same combiner. XOR and HKDF Cascade are alternative methods, not sequential operations.
+After sections 1 and 2, Alice and Bob each hold two independent 256-bit keys: one from BB84 and one from ML-KEM-768. A hybrid key is derived from both with the goal of retaining secrecy if one component remains secure. This property depends on the combiner, input assumptions and threat model; the experiments do not prove it. Each party combines its own QKD key and ML-KEM shared secret using the same combiner. XOR and HKDF Cascade are alternative methods, not sequential operations.
 
 ```mermaid
 flowchart TD
@@ -167,6 +167,7 @@ The two combiners are compared in Experiment 1 (section 6), where the security a
   - **`Experiment1/QKD_qiskit_version/`** Experiment 1 with BB84 as Qiskit circuits, the terminal walkthroughs and the `comparative_evaluation/` graphs.
   - **`Experiment1/Basics/`** Stand-alone examples of the individual combiners.
   - **`Exteriment2/`** Experiment 2, the comparison of eight combiners.
+  - **`Experiment3/`** BB84 hardware emulation on IBM Kingston, with and without Eve, and JSON measurement results.
 - **`Interactive (QKD+PQC)/`**  Live Interactive Hybrid Key Exchange Demo.
 - **`Mindmaps and Notes/`** Visual mind maps and summaries.
 
@@ -176,7 +177,8 @@ The two combiners are compared in Experiment 1 (section 6), where the security a
 |---|---|---|
 | 1 | Experiment 1 : Hybrid Key Combiner Comparison | ✅ Completed|
 | 2 | Experiment 2 : Extended Hybrid Key Combiner Comparison | ✅ Completed|
-| 3 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress|
+| 3 | Experiment 3 : BB84 Evaluation on Real Quantum Hardware | ✅ Initial experiments completed |
+| 4 | Live Interactive Hybrid Key Exchange Demo | 🟢 In progress |
 
 ---
 ## 6. 🔬 Experiment 1: Hybrid Key Combiner Comparison
@@ -270,7 +272,7 @@ XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a
 
 > [!WARNING]
 > **Limitations**
-> 1. **Simulation Only:** Both BB84 versions run on a classical computer. The Qiskit version uses a circuit simulator, not quantum hardware, and no photons or optical channel are involved.
+> 1. **Simulation Only (Experiment 1):** Both BB84 versions run on a classical computer. The Qiskit version uses a circuit simulator, not quantum hardware, and no photons or optical channel are involved.
 > 2. **Simplified QKD Post-Processing:** Error correction is a simplified Cascade without backtracking, and privacy amplification uses Toeplitz hashing with an asymptotic key-length estimate. Finite-key effects, photon loss and authentication of the classical channel are not modelled.
 > 3. **Avalanche Effect:** The observed results reflect the mathematical properties of XOR and HKDF. They do not constitute proof of cryptographic security.
 > 4. **Key Compromise:** The probability-based version uses a single random guess, and the Qiskit version 10,000 random guesses, to demonstrate key compromise behavior. Neither is a comprehensive security analysis.
@@ -304,7 +306,115 @@ XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a
 > 4. **No Context Binding:** None of the combiners include the ML-KEM ciphertext, public key or a session identifier, as standardized hybrid key derivation does.
 > 5. **Performance Measurement:** Timings include Python interpreter overhead, and memory covers Python-tracked allocations only.
 
-## 8. 📡 Interactive (QKD+PQC): Live Interactive Hybrid Key Exchange Demo
+## 8. ⚛️ Experiment 3: BB84 Evaluation on Real Quantum Hardware
+
+> [!NOTE]
+> This experiment extends the simulation-based BB84 evaluation to **IBM Kingston (`ibm_kingston`)**, a 156-qubit superconducting quantum processor, using Qiskit and Qiskit IBM Runtime. It compares normal operation with a controlled full intercept-resend attack. The experiment evaluates the quantum preparation and measurement stages, not the complete hybrid key exchange.
+
+### Experimental workflow
+
+```mermaid
+flowchart TD
+    A[Generate Alice bits and bases] --> B[Prepare states using X and H gates]
+    B --> C{Eve enabled?}
+    C -->|No| F[Bob measures in his selected basis]
+    C -->|Yes| D[Eve selects a random basis and measures]
+    D --> E[Restore post-measurement state in Eve basis]
+    E --> F
+    F --> G[Keep matching Alice and Bob bases]
+    G --> H[Calculate QBER and bit agreement]
+    H --> I[Save measurements to JSON]
+```
+
+Alice prepares each state using X and H gates. Bob independently selects a Z or X measurement basis. In the eavesdropping scenario, Eve performs a mid-circuit measurement in a randomly selected basis, and the post-measurement state is restored to that basis before Bob measures it. All operations are executed on the same quantum processor.
+
+### Experimental configuration
+
+| Parameter | Value |
+|---|---|
+| Backend | `ibm_kingston` |
+| Quantum states per scenario | 256 |
+| Qubits per circuit | 1 |
+| Shots per circuit | 1 |
+| Random seed | 42 |
+| Transpiler optimization level | 1 |
+| Interception rates tested | 0% and 100% |
+| Software | Qiskit 2.6.3, Qiskit IBM Runtime 0.53.0 |
+
+The same Alice bits and Alice–Bob basis selections are used in both scenarios. QBER is calculated as the number of incorrect sifted bits divided by the total number of sifted bits.
+
+### Hardware results
+
+| Metric | Without Eve | With Eve |
+|---|---:|---:|
+| Prepared states | 256 | 256 |
+| Sifted bits | 122 | 122 |
+| Sifting rate | 47.66% | 47.66% |
+| Correct sifted bits | 121 | 88 |
+| Incorrect sifted bits | 1 | 34 |
+| Ideal theoretical QBER | 0% | 25% |
+| **Measured QBER** | **0.82%** | **27.87%** |
+| Alice–Bob bit agreement | 99.18% | 72.13% |
+| Alice–Eve sifted bit agreement | N/A | 70.49% |
+| 95% Wilson interval for QBER | 0.14–4.50% | 20.68–36.41% |
+
+
+
+> [!IMPORTANT]
+> **Key finding:** Full intercept-resend emulation increased the measured QBER from 0.82% to 27.87%, an increase of 27.05 percentage points. The theoretical 25% QBER lies within the approximate 95% Wilson confidence interval of the hardware result, assuming independent binomial observations.
+
+### Effect of Eve's basis selection
+
+The following breakdown uses only the 122 sifted bits in the eavesdropping experiment.
+
+| Eve's basis relative to Alice | Sifted bits | Alice–Bob errors | Measured QBER | Ideal conditional QBER |
+|---|---:|---:|---:|---:|
+| Matching | 56 | 2 | 3.57% | 0% |
+| Different | 66 | 32 | 48.48% | 50% |
+
+When Eve selects the wrong basis, the measured error rate approaches the theoretical 50%. With uniformly random Eve bases and full interception, the ideal overall QBER is 0.5 × 0.5 = 25%.
+
+### Files and execution
+
+| File | Purpose |
+|---|---|
+| `setup_ibm.py` | Verify and save IBM Quantum credentials locally |
+| `first_quantum_circuit.py` | Initial Hadamard and measurement hardware test |
+| `bb84_hardware.py` | BB84 baseline without Eve |
+| `bb84_eavesdropping.py` | BB84 with full intercept-resend emulation |
+| `bb84_hardware_results.json` | Baseline measurement data |
+| `bb84_eavesdropping_results.json` | Eavesdropping measurement data |
+
+From the repository root, using Windows PowerShell and Python 3.13:
+
+```powershell
+cd Experiments/Experiment3
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install qiskit==2.6.3 qiskit-ibm-runtime==0.53.0 numpy
+python setup_ibm.py
+python bb84_hardware.py
+python bb84_eavesdropping.py
+```
+
+An IBM Quantum account, valid API key and access to the selected backend are required. Enter credentials only in the local terminal when prompted. Do not commit API keys or local credentials to GitHub. Hardware jobs may queue and consume the account's quantum runtime allowance.
+
+### Hardware job records
+
+| Scenario | IBM job ID | Date (UTC) |
+|---|---|---|
+| Without Eve | `dcklq11kg2os73emisrg` | 2026-12-21 |
+| With Eve | `dcklt2kf4m3s73cgdrk0` | 2026-12-21 |
+
+> [!WARNING]
+> **Limitations**
+> 1. **Hardware emulation:** Alice, Eve and Bob are represented within circuits on the same superconducting processor. No physical optical QKD link or remote quantum transmission is implemented.
+> 2. **Preliminary sample:** One hardware run per scenario and 122 sifted bits per run limit statistical precision. The confidence intervals do not account for correlated hardware errors or calibration drift.
+> 3. **Hardware noise:** Mid-circuit measurement and additional gates can introduce errors; the difference between scenarios cannot be attributed exclusively to ideal measurement disturbance.
+> 4. **No secret key generation:** Fixed-seed inputs and recorded measurement bits are for reproducibility. Authentication, error correction, privacy amplification and integration with ML-KEM are not implemented in Experiment 3.
+> 5. **Scope:** Partial interception rates, repeated hardware trials and full hybrid hardware integration remain future work. These measurements are not a proof of cryptographic security.
+
+## 9. 📡 Interactive (QKD+PQC): Live Interactive Hybrid Key Exchange Demo
 
 > [!NOTE]
 > A live web demo in which the audience takes part in a hybrid key exchange from their phones.
@@ -345,7 +455,7 @@ XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a
 > 5. **Demonstration-Grade Implementation:** The demo uses the educational `kyber-py` library and the Flask development server, keeps all sessions in memory and was not tested with a large audience.
 
 
-## 9. Final Key Findings
+## 10. Final Key Findings
 
 1. Full intercept-resend attacks produced approximately 25% QBER and triggered an abort in every tested session; partial interception was not always detected by the threshold.
 2. The probability-based and Qiskit models agreed within 0.40 percentage points across the tested settings, while Qiskit was approximately 40 times slower.
@@ -354,4 +464,7 @@ XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a
 5. In the partial-leakage experiment, hash-based combiners resisted the tested bit-guessing strategy better than XOR. These observations are empirical, not a proof of hybrid cryptographic security.
 6. Both XOR and HKDF Cascade took only microseconds per call, far less than generating the keys they combine, so the stronger mixing of HKDF Cascade comes at a negligible cost in the full exchange.
 
-The experiments and demo are educational simulations, not a production-ready authenticated key exchange system. See the limitations under each experiment.
+7. On real IBM quantum hardware, the BB84 QBER increased from 0.82% without Eve to 27.87% under full intercept-resend emulation, consistent with the ideal 25% prediction within sampling uncertainty.
+8. When Eve selected the wrong basis, the measured QBER was 48.48%, close to the ideal conditional prediction of 50%.
+
+The project combines educational simulations, hardware-based BB84 emulation and a live demonstration. It is not a production-ready authenticated key exchange system. See the limitations under each experiment.
