@@ -25,6 +25,10 @@ sequenceDiagram
     Note over A,B: Alice and Bob hold the same 256-bit PQC secret
 ```
 
+**How the secret is created.** ML-KEM is built on the *learning with errors* problem: a set of linear equations is easy to solve, but becomes extremely hard once a little random noise is added to each one. Alice's private key is a short secret vector `s`, and her public key is `t = A·s + noise`. Bob hides a random 32-byte value inside a ciphertext using the public key and fresh noise. Alice removes the noise with `s` and recovers the same value, and both sides hash it into the 256-bit secret. Nobody chooses this key: it is the output of the calculation.
+
+In ML-KEM-768 the public key is 1184 bytes, the private key 2400 bytes and the ciphertext 1088 bytes.
+
 ## 2. Quantum Key Distribution (QKD): BB84
 
 BB84 establishes a shared key through quantum state preparation, measurement and classical post-processing. This project simulates the quantum channel on a classical computer.
@@ -33,10 +37,16 @@ BB84 establishes a shared key through quantum state preparation, measurement and
 
 | Basis | Bit 0 | Bit 1 |
 |---|---|---|
-| Z (computational) | `\|0>` — no gate | `\|1>` — X gate |
-| X (Hadamard) | `\|+>` — H gate | `\|->` — X then H |
+| Z (computational, shown as `+`) | `\|0>` — no gate | `\|1>` — X gate |
+| X (Hadamard, shown as `x`) | `\|+>` — H gate | `\|->` — X then H |
 
 The X gate flips the computational basis state. The Hadamard (H) gate transforms between the Z and X bases.
+
+**Why 2048 qubits for a 256-bit key.** Most of the transmitted bits are used up along the way, so Alice sends far more qubits than the key length:
+
+`2048 qubits sent → about 1000 after sifting → about 750 after the eavesdropping check → 256-bit key`
+
+The final key is the output of privacy amplification, not a part of the bits Alice chose.
 
 
 ### BB84 protocol flow
@@ -87,12 +97,12 @@ sequenceDiagram
     end
 ```
 
-The classical channel is public and must be authenticated in a real BB84 deployment. Authentication is not modelled in this project. The flow above describes Experiment 1, while the interactive demo uses simplified post-processing.
+The classical channel is public and must be authenticated in a real BB84 deployment. Authentication is not modelled in this project. The flow above describes Experiment 1 and its terminal walkthroughs, while the live web demo (section 8) uses simplified post-processing.
 
 
 ## 3. Hybrid QKD + PQC Architecture
 
-Each party combines its own QKD key and ML-KEM shared secret using the same combiner. XOR and HKDF Cascade are alternative methods, not sequential operations.
+After sections 1 and 2, Alice and Bob each hold two independent 256-bit keys: one from BB84 and one from ML-KEM-768. A hybrid key is derived from both, so that it stays secret as long as at least one of the two is unbroken. Each party combines its own QKD key and ML-KEM shared secret using the same combiner. XOR and HKDF Cascade are alternative methods, not sequential operations.
 
 ```mermaid
 flowchart TD
@@ -119,9 +129,79 @@ flowchart TD
     class EVAL evaluation;
 ```
 
+### The two combiners
+
+| | XOR | HKDF Cascade |
+|---|---|---|
+| Operation | `K = K_QKD ⊕ K_PQC`, bit by bit | Two runs of HKDF-SHA256, one after the other |
+| How the keys are mixed | Each output bit depends on one bit of each input | Every output bit depends on all bits of both inputs, through a hash |
+| Needs both keys to rebuild | Yes | Yes |
+| Hides the structure of the inputs | No | Yes |
+
+**HKDF** stands for *HMAC-based Key Derivation Function* (RFC 5869). It turns secret input material into a uniform key in two steps: *extract* mixes the input with a salt into one fixed-size value, and *expand* stretches that value into the output key, labelled with an `info` string.
+
+In the cascade, the QKD key goes through HKDF first, and its output becomes the salt for a second HKDF run on the PQC secret:
+
+```mermaid
+flowchart LR
+    Q["256-bit QKD key"] --> S1["Stage 1<br/>HKDF-SHA256"]
+    S1 -->|"intermediate key, used as salt"| S2["Stage 2<br/>HKDF-SHA256"]
+    P["256-bit PQC secret"] --> S2
+    S2 --> K["256-bit hybrid key"]
+    classDef qkd fill:#D5E8DF,stroke:#729E89,color:#203D30;
+    classDef pqc fill:#F3DCD5,stroke:#C38F80,color:#59382F;
+    classDef combiner fill:#E5DFF2,stroke:#A495C1,color:#403354;
+    class Q qkd;
+    class P pqc;
+    class S1,S2,K combiner;
+```
+
+Both combiners are implemented in `combiner.py`, in both versions of Experiment 1.
+
+### The whole exchange, step by step
+
+`Experiments/Experiment1/QKD_qiskit_version/hybrid_interactive.py` walks through the complete architecture in the terminal:
+
+| Part | What it shows |
+|:---:|---|
+| 1 | **QKD:** a full BB84 session of 2048 qubits, ending with a 256-bit key. Bits and bases are random, or read from a text file. Eve can be switched on. |
+| 2 | **PQC:** ML-KEM-768 key generation, encapsulation and decapsulation. |
+| 3 | **Combining:** the XOR hybrid key and the two stages of HKDF Cascade. |
+| 4 | **Comparing:** one flipped input bit, a partly known key, and the speed of each combiner, followed by a summary table. |
+| 5 | **Graphs:** the comparison is saved as three graphs in `comparative_evaluation/`. |
+
+### Comparative evaluation: security and performance
+
+The graphs below come from one run of the walkthrough, measured on the QKD and PQC keys of that session.
+
+![Avalanche effect](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/1_security_avalanche.png)
+
+*Every bit of the QKD key and of the PQC key is flipped in turn (512 flips per combiner). XOR changes exactly 1 output bit; HKDF Cascade changes 127.5 of 256 bits on average (49.8%). The error bar is one standard deviation.*
+
+![Partial key leakage](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/2_security_leakage.png)
+
+*The attacker knows the PQC secret and the first bits of the QKD key, and guesses the rest (300 guesses per level). With 128 bits known, 75.0% of the XOR hybrid key is predicted, against 49.8% for HKDF Cascade, which is the level of pure guessing.*
+
+![Time per call](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/3_performance_time.png)
+
+*Median time per call over 7 batches of 2000 calls: 5.8 microseconds for XOR and 19.1 microseconds for HKDF Cascade on the laptop used. The values depend on the machine.*
+
+| | XOR | HKDF Cascade |
+|---|---|---|
+| Hybrid key length | 256 bits | 256 bits |
+| Bits changed by one flipped input bit | 1 of 256 | 127.5 of 256 |
+| Hybrid key bits predicted with 128 QKD bits known | 75.0% | 49.8% |
+| Time per call | 5.8 µs | 19.1 µs |
+
+XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a few microseconds. These are measurements on a single session and are not a proof of security; the repeated experiments are in sections 6 and 7.
+
 ## 4. Repository Structure
 
 - **`Experiments/`** Practical implementations and experimental findings related to qkd and pqc.
+  - **`Experiment1/QKD_probability-based version/`** Experiment 1 with BB84 simulated by classical probabilities.
+  - **`Experiment1/QKD_qiskit_version/`** Experiment 1 with BB84 as Qiskit circuits, the terminal walkthroughs and the `comparative_evaluation/` graphs.
+  - **`Experiment1/Basics/`** Stand-alone examples of the individual combiners.
+  - **`Exteriment2/`** Experiment 2, the comparison of eight combiners.
 - **`Interactive (QKD+PQC)/`**  Live Interactive Hybrid Key Exchange Demo.
 - **`Mindmaps and Notes/`** Visual mind maps and summaries.
 
@@ -148,10 +228,14 @@ The BB84 protocol is implemented twice, in two folders under `Experiments/Experi
 | Folder | How the qubits are simulated | Used for |
 |---|---|---|
 | `QKD_probability-based version/` | **Classical probabilities** in Python and NumPy. No quantum circuits are built: every measurement outcome is drawn with the probability quantum theory gives (same basis returns the bit, different basis returns a random bit). | The full experiment: combiner comparison, performance, security, channel study and the web interface. It is fast enough for thousands of sessions. |
-| `QKD_qiskit_version/` | **Quantum circuits** in Qiskit, run on the Qiskit Aer simulator: X and H gates for Alice, a mid-circuit measurement for the intercept-resend attack, a depolarizing channel for noise, then an H gate and a measurement for Bob. |The same experiment with keys from simulated quantum circuits: full chain, performance and security, plus validation of the probability-based model and a step-by-step BB84 walkthrough in the terminal (`bb84_interactive.py`).|
+| `QKD_qiskit_version/` | **Quantum circuits** in Qiskit, run on the Qiskit Aer simulator: X and H gates for Alice, a mid-circuit measurement for the intercept-resend attack, a depolarizing channel for noise, then an H gate and a measurement for Bob. | The same experiment with keys from simulated quantum circuits: full chain, performance and security, plus validation of the probability-based model, a step-by-step BB84 walkthrough (`bb84_interactive.py`) and a walkthrough of the whole hybrid exchange with graphs (`hybrid_interactive.py`). |
 | `Basics/` | Not a BB84 simulation: short stand-alone examples of the individual key combiners. | to learn basics. |
 
 Random basis selection, key sifting, error correction and privacy amplification are identical in both versions. Only the transmission and measurement of the qubits differs.
+
+The two versions also differ in what the combiners are tested on. In the probability-based version, the performance and security tests feed the combiners random 32-byte keys. In the Qiskit version, every test first runs a BB84 session and an ML-KEM-768 exchange and combines those two keys.
+
+**Terminal walkthroughs (Qiskit version).** In `bb84_interactive.py` and `hybrid_interactive.py`, pressing Enter generates random bits and bases. Typing a file name such as `alice_bits.txt` reads them from a text file of at least 2048 values (`0`/`1` for bits, `+`/`x` for bases). `python bb84_interactive.py --make-files` creates example files. If Qiskit cannot be loaded, the walkthroughs fall back to the probability simulation.
 
 > [!TIP]
 > To run each version, see the `howToRun_Experiment1.txt` file inside its folder.
@@ -176,12 +260,18 @@ Random basis selection, key sifting, error correction and privacy amplification 
 
 *Error rate of the sifted bits for the probability-based model and the Qiskit circuits; points are means over 50 sessions, bars one standard deviation, and the dashed line is the theoretical prediction.*
 
+> [!IMPORTANT]
+> **Combiner comparison with Qiskit keys** (200 key pairs from Qiskit BB84 and ML-KEM-768)
+> - **Avalanche:** one flipped input bit changes 0.39% of the XOR key and 50.0% of the HKDF Cascade key, the same as with random input keys.
+> - **Key compromise:** knowing one key and guessing the other recovered the hybrid key in 0 of 10,000 attempts, for both combiners.
+> - **Cost:** a combiner call takes microseconds, while generating the QKD key takes at least tens of milliseconds, so the choice of combiner has almost no effect on the total time.
+
 > [!WARNING]
 > **Limitations**
 > 1. **Simulation Only:** Both BB84 versions run on a classical computer. The Qiskit version uses a circuit simulator, not quantum hardware, and no photons or optical channel are involved.
 > 2. **Simplified QKD Post-Processing:** Error correction is a simplified Cascade without backtracking, and privacy amplification uses Toeplitz hashing with an asymptotic key-length estimate. Finite-key effects, photon loss and authentication of the classical channel are not modelled.
 > 3. **Avalanche Effect:** The observed results reflect the mathematical properties of XOR and HKDF. They do not constitute proof of cryptographic security.
-> 4. **Key Compromise:** The experiment uses a single random guess to demonstrate key compromise behavior rather than conducting a comprehensive security analysis.
+> 4. **Key Compromise:** The probability-based version uses a single random guess, and the Qiskit version 10,000 random guesses, to demonstrate key compromise behavior. Neither is a comprehensive security analysis.
 > 5. **Memory Measurement:** Measurements capture Python-tracked allocations only, excluding native memory allocations made by OpenSSL during HKDF operations.
 
 ## 7. 🧪 Experiment 2: Extended Hybrid Key Combiner Comparison
@@ -222,7 +312,7 @@ Random basis selection, key sifting, error correction and privacy amplification 
 | 1️ | Participants scan a QR code and are paired automatically: the first to join becomes **Alice** (sender), the second becomes **Bob** (receiver). |
 | 2️ | Alice types a secret message. The server runs a simulated BB84 exchange and an ML-KEM-768 key encapsulation. |
 | 3️ | Both keys are combined with HKDF-SHA256 into a 256-bit session key, and the message is encrypted with AES-256-GCM. |
-| 4️ | Bob's phone shows the decrypted message. The projected screen shows the QBER, Kyber ciphertext size, key fingerprint and ciphertext, but never the message. |
+| 4️ | Bob's phone shows the decrypted message. Both phones show their own QKD key, PQC key and hybrid key, which are identical on the two sides. The projected screen shows the QBER, Kyber ciphertext size, a short fingerprint of each key and the ciphertext, but never the message or a full key. |
 
 > [!CAUTION]
 > **Play Eve:** either participant can launch an intercept-resend attack on the quantum channel. The QBER rises to about 25%, the attack is detected, the key is discarded and a fresh exchange is run.
@@ -230,7 +320,7 @@ Random basis selection, key sifting, error correction and privacy amplification 
 > [!TIP]
 >1. To run this experiment, see `howToRun_Interactiveversion.txt`.
 
->2. Open `http://localhost:5000/screen` for the projected screen and `https://pursuit-outshine-clover.ngrok-free.dev/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`.
+>2. Open `http://localhost:5000/screen` for the projected screen and `https://pursuit-outshine-clover.ngrok-free.dev/` for participants. For phones on another network, expose port 5000 with a tunnel such as `ngrok http 5000`; the QR code on the screen then points to the tunnel address automatically.
 
 <details>
 <summary><b>📁 Files</b></summary>
@@ -258,7 +348,8 @@ Random basis selection, key sifting, error correction and privacy amplification 
 1. Full intercept-resend attacks produced approximately 25% QBER and triggered an abort in every tested session; partial interception was not always detected by the threshold.
 2. The probability-based and Qiskit models agreed within 0.40 percentage points across the tested settings, while Qiskit was approximately 40 times slower.
 3. Channel noise reduced the estimated available secret key length, sometimes preventing a 256-bit key from being produced.
-4. XOR changed only one output bit when one input bit was flipped, whereas the seven hash-based combiners changed approximately half of their output bits.
+4. XOR changed only one output bit when one input bit was flipped, whereas the seven hash-based combiners changed approximately half of their output bits. The result was the same with random input keys and with keys from Qiskit BB84 and ML-KEM-768.
 5. In the partial-leakage experiment, hash-based combiners resisted the tested bit-guessing strategy better than XOR. These observations are empirical, not a proof of hybrid cryptographic security.
+6. Both XOR and HKDF Cascade took only microseconds per call, far less than generating the keys they combine, so the stronger mixing of HKDF Cascade comes at a negligible cost in the full exchange.
 
 The experiments and demo are educational simulations, not a production-ready authenticated key exchange system. See the limitations under each experiment.
