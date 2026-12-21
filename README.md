@@ -158,42 +158,7 @@ flowchart LR
 
 Both combiners are implemented in `combiner.py`, in both versions of Experiment 1.
 
-### The whole exchange, step by step
-
-`Experiments/Experiment1/QKD_qiskit_version/hybrid_interactive.py` walks through the complete architecture in the terminal:
-
-| Part | What it shows |
-|:---:|---|
-| 1 | **QKD:** a full BB84 session of 2048 qubits, ending with a 256-bit key. Bits and bases are random, or read from a text file. Eve can be switched on. |
-| 2 | **PQC:** ML-KEM-768 key generation, encapsulation and decapsulation. |
-| 3 | **Combining:** the XOR hybrid key and the two stages of HKDF Cascade. |
-| 4 | **Comparing:** one flipped input bit, a partly known key, and the speed of each combiner, followed by a summary table. |
-| 5 | **Graphs:** the comparison is saved as three graphs in `comparative_evaluation/`. |
-
-### Comparative evaluation: security and performance
-
-The graphs below come from one run of the walkthrough, measured on the QKD and PQC keys of that session.
-
-![Avalanche effect](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/1_security_avalanche.png)
-
-*Every bit of the QKD key and of the PQC key is flipped in turn (512 flips per combiner). XOR changes exactly 1 output bit; HKDF Cascade changes 127.5 of 256 bits on average (49.8%). The error bar is one standard deviation.*
-
-![Partial key leakage](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/2_security_leakage.png)
-
-*The attacker knows the PQC secret and the first bits of the QKD key, and guesses the rest (300 guesses per level). With 128 bits known, 75.0% of the XOR hybrid key is predicted, against 49.8% for HKDF Cascade, which is the level of pure guessing.*
-
-![Time per call](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/3_performance_time.png)
-
-*Median time per call over 7 batches of 2000 calls: 5.8 microseconds for XOR and 19.1 microseconds for HKDF Cascade on the laptop used. The values depend on the machine.*
-
-| | XOR | HKDF Cascade |
-|---|---|---|
-| Hybrid key length | 256 bits | 256 bits |
-| Bits changed by one flipped input bit | 1 of 256 | 127.5 of 256 |
-| Hybrid key bits predicted with 128 QKD bits known | 75.0% | 49.8% |
-| Time per call | 5.8 µs | 19.1 µs |
-
-XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a few microseconds. These are measurements on a single session and are not a proof of security; the repeated experiments are in sections 6 and 7.
+The two combiners are compared in Experiment 1 (section 6), where the security and performance results are shown, and the comparison is extended to eight combiners in Experiment 2 (section 7).
 
 ## 4. Repository Structure
 
@@ -265,6 +230,43 @@ The two versions also differ in what the combiners are tested on. In the probabi
 > - **Avalanche:** one flipped input bit changes 0.39% of the XOR key and 50.0% of the HKDF Cascade key, the same as with random input keys.
 > - **Key compromise:** knowing one key and guessing the other recovered the hybrid key in 0 of 10,000 attempts, for both combiners.
 > - **Cost:** a combiner call takes microseconds, while generating the QKD key takes at least tens of milliseconds, so the choice of combiner has almost no effect on the total time.
+
+### Interactive walkthrough of the whole exchange
+
+`Experiments/Experiment1/QKD_qiskit_version/hybrid_interactive.py` walks through the complete architecture of section 3 in the terminal:
+
+| Part | What it shows |
+|:---:|---|
+| 1 | **QKD:** a full BB84 session of 2048 qubits, ending with a 256-bit key. Bits and bases are random, or read from a text file. Eve can be switched on. |
+| 2 | **PQC:** ML-KEM-768 key generation, encapsulation and decapsulation. |
+| 3 | **Combining:** the XOR hybrid key and the two stages of HKDF Cascade. |
+| 4 | **Comparing:** one flipped input bit, a partly known key, and the speed of each combiner, followed by a summary table. |
+| 5 | **Graphs:** the comparison is saved as three graphs in `comparative_evaluation/`. |
+
+### Comparative evaluation of XOR and HKDF Cascade (one walkthrough session)
+
+This is the last box of the architecture diagram, "Comparative evaluation: security and performance". The graphs below come from one run of the walkthrough and are measured on the QKD and PQC keys of that session.
+
+![Avalanche effect](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/1_security_avalanche.png)
+
+*Every bit of the QKD key and of the PQC key is flipped in turn (512 flips per combiner). XOR changes exactly 1 output bit; HKDF Cascade changes 127.5 of 256 bits on average (49.8%). The error bar is one standard deviation.*
+
+![Partial key leakage](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/2_security_leakage.png)
+
+*The attacker knows the PQC secret and the first bits of the QKD key, and guesses the rest (300 guesses per level). With 128 bits known, 75.0% of the XOR hybrid key is predicted, against 49.8% for HKDF Cascade, which is the level of pure guessing.*
+
+![Time per call](Experiments/Experiment1/QKD_qiskit_version/comparative_evaluation/3_performance_time.png)
+
+*Median time per call over 7 batches of 2000 calls: 5.8 microseconds for XOR and 19.1 microseconds for HKDF Cascade on the laptop used. The values depend on the machine.*
+
+| | XOR | HKDF Cascade |
+|---|---|---|
+| Hybrid key length | 256 bits | 256 bits |
+| Bits changed by one flipped input bit | 1 of 256 | 127.5 of 256 |
+| Hybrid key bits predicted with 128 QKD bits known | 75.0% | 49.8% |
+| Time per call | 5.8 µs | 19.1 µs |
+
+XOR is faster, but HKDF Cascade hides the structure of its inputs at a cost of a few microseconds. These are measurements on a single session and are not a proof of security. The repeated measurements are in the result boxes above and in Experiment 2.
 
 > [!WARNING]
 > **Limitations**
