@@ -5,3 +5,4 @@ python security.py             # Security Experiments (keys from Qiskit BB84 and
 python bb84_qiskit.py          # BB84 as Qiskit quantum circuits (prints an example circuit)
 python qiskit_validation.py    # Compare the probability-based and the Qiskit simulators
 python bb84_interactive.py     # Step-by-step BB84 in the terminal: you play Alice and Bob
+python hybrid_interactive.py   # Step-by-step whole exchange: BB84, ML-KEM-768, XOR and HKDF Cascade, then a live comparison
