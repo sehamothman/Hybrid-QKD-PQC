@@ -38,39 +38,57 @@ BB84 establishes a shared key through quantum state preparation, measurement and
 
 The X gate flips the computational basis state. The Hadamard (H) gate transforms between the Z and X bases.
 
+
 ### BB84 protocol flow
 
 ```mermaid
 sequenceDiagram
     participant A as Alice
     participant B as Bob
+
     A->>A: 1. Generate random bits and bases (Z or X)
     A->>A: 2. Prepare quantum states using X and H gates
-    A->>B: 3. Transmit qubits (simulated quantum channel)
+
+    Note over A: Z basis - states |0> and |1>
+    Note over A: X basis - states |+> and |->
+
+    A->>B: 3. Transmit qubits through simulated quantum channel
+
     B->>B: 4. Choose random measurement bases
-    B->>B: Z: measure directly; X: apply H then measure
+    Note over B: Z basis - measure directly
+    Note over B: X basis - apply H gate then measure
+
     A->>B: 5. Announce preparation bases
     B->>A: Announce measurement bases
-    Note over A,B: 6. Sifting: keep matching basis positions
+
+    Note over A,B: 6. Key sifting
+    Note over A,B: Keep matching bases and discard mismatched bases
+
     A->>B: 7. Reveal sample bits
     B->>A: Compare sample values
+
     Note over A,B: QBER = disagreements / compared bits
     Note over A,B: Discard revealed sample bits
-    alt QBER exceeds 11% experiment threshold
-        Note over A,B: Abort exchange
-    else QBER acceptable
-        A->>B: 8. Error correction information
+
+    alt QBER exceeds 11% threshold
+        Note over A,B: Abort key exchange
+    else QBER is acceptable
+        A->>B: 8. Exchange error correction information
         B->>A: Reconcile remaining bits
-        Note over A,B: 9. Privacy amplification using Toeplitz hashing
+
+        Note over A,B: 9. Privacy amplification
+        Note over A,B: Compress key using Toeplitz hashing
+
         alt Sufficient estimated secret bits
-            Note over A,B: Derive 256-bit QKD key
+            Note over A,B: Final 256-bit QKD key
         else Insufficient secret bits
             Note over A,B: No 256-bit key produced
         end
     end
 ```
 
-The classical channel is public and must be authenticated in a real BB84 deployment. Authentication is not modelled in this project. The flow above describes Experiment 1; the interactive demo uses simplified post-processing.
+The classical channel is public and must be authenticated in a real BB84 deployment. Authentication is not modelled in this project. The flow above describes Experiment 1, while the interactive demo uses simplified post-processing.
+
 
 ## 3. Hybrid QKD + PQC Architecture
 
