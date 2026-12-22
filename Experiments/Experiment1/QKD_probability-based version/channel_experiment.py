@@ -1,3 +1,35 @@
+# Channel experiments for the BB84 simulation (no combiner is involved)
+#
+# This file tests the QKD part alone: how BB84 behaves when the channel is
+# attacked or noisy. Every setting is run for 200 sessions of 2,048 qubits,
+# with a fixed random seed (517) so the results can be reproduced exactly.
+#
+# Test 1: Eavesdropping
+#   Question : as Eve intercepts more qubits, what happens to the error rate
+#              and to the session?
+#   Method   : Eve intercepts 0 %, 10 %, ... 100 % of the qubits, with no
+#              channel noise.
+#   Expected : the QBER is about a quarter of the intercepted share
+#              (25 % at full interception).
+#
+# Test 2: Channel noise
+#   Question : as the channel gets noisier, how many secret bits remain?
+#   Method   : noise of 0 %, 1 %, ... 8 %, with no eavesdropper.
+#
+# Every session ends in one of three ways:
+#   Key established : a 256-bit key was produced
+#   QBER alarm      : the error rate was above 11 %, so the session was aborted
+#   No key          : the error rate was acceptable, but fewer than 256 secret
+#                     bits were left
+#
+# Output : results/qkd_eve_results.csv     (every eavesdropping session)
+#          results/qkd_eve_summary.csv     (averages per interception level)
+#          results/qkd_noise_results.csv   (every noise session)
+#          results/qkd_noise_summary.csv   (averages per noise level)
+#          results/qkd_channel.png         (three-panel figure)
+#
+# Note: only a full intercept-resend attack model is used, the channel has no
+# photon loss, and the secret-key estimate is the asymptotic one.
 
 import random
 

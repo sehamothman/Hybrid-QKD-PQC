@@ -126,7 +126,7 @@ def bb84_run(num_bits=2048, key_length=256, noise=0.0,
     # Step 1: Alice generates random bits
     alice_bits = np.array([rng.getrandbits(1) for _ in range(num_bits)])
 
-    # Step 2: Alice randomly selects bases
+    # Step 2: Alice randomly selects bases : agian like flipping a coin, 0 = Z basis, 1 = X basis
     alice_bases = np.array([rng.getrandbits(1) for _ in range(num_bits)])
 
     # Step 3: Bob randomly selects bases
@@ -136,8 +136,9 @@ def bb84_run(num_bits=2048, key_length=256, noise=0.0,
     bob_bits = np.zeros(num_bits, dtype=int)
 
     for i in range(num_bits):
-
+        #step 4 : qubits are sent, we only have two possibilities : alice and bob agree or dissagree on the basis, if they agree, bob gets the same bit as alice, if they disagree, bob gets a random bit 
         bit, basis = alice_bits[i], alice_bases[i]
+        
 
         # Eve intercepts this qubit, measures it and resends it
         if rng.random() < eve_fraction:

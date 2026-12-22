@@ -160,6 +160,7 @@ def make_figure(summary):
         ax.margins(0.06)
 
     axes[0].set_ylabel("Error rate of sifted bits (%)")
+    axes[1].set_ylabel("Error rate of sifted bits (%)")
     axes[0].legend(loc="upper left", handletextpad=0.4)
 
     for ax, letter in zip(axes, "ab"):

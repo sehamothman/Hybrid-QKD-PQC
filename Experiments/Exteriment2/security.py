@@ -1,4 +1,3 @@
-
 import random
 
 import pandas as pd
@@ -20,6 +19,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 
 BLUE, ORANGE, GREY = "#1f5fa8", "#b85c00", "#6B6B6B"
 ALL_ONES = (1 << 256) - 1
+HELP_PAD = 46             # space under each title for the small helping text
 
 
 def to_int(key):
@@ -216,7 +216,14 @@ def make_figure(avalanche_summary, leakage):
     ax.set_ylim(-0.6, len(names) + 0.1)
     ax.set_xlim(-3, 63)
     ax.set_xlabel("Hybrid key bits changed (%)")
-    ax.set_title("XOR alone does not spread a one-bit change")
+    ax.set_title("If one input bit is flipped,\n"
+                 "how much of the hybrid key changes?", pad=HELP_PAD)
+    ax.text(0, 1.02,
+            "Ideal is 50%: one flipped bit should change\n"
+            "about half of the key. XOR changes only 1 bit\n"
+            "of 256; the other seven change about half.",
+            transform=ax.transAxes, fontsize=7, color=GREY,
+            ha="left", va="bottom", linespacing=1.25)
     ax.legend(loc="center left", bbox_to_anchor=(0.03, 0.45),
               handletextpad=0.3)
 
@@ -247,10 +254,19 @@ def make_figure(avalanche_summary, leakage):
     ax.set_ylim(42, 102)
     ax.set_xlabel("QKD key bits known to the attacker (of 256)")
     ax.set_ylabel("Hybrid key bits predicted (%)")
-    ax.set_title("XOR leaks the hybrid key bit by bit")
+    ax.set_title("If an attacker knows part of the\n"
+                 "QKD key, how much of the hybrid\n"
+                 "key can they work out?", pad=HELP_PAD)
+    ax.text(0, 1.02,
+            "50% = pure guessing. XOR: each known bit\n"
+            "gives away one key bit. Hash-based: nothing\n"
+            "leaks until almost every bit is known.",
+            transform=ax.transAxes, fontsize=7, color=GREY,
+            ha="left", va="bottom", linespacing=1.25)
 
-    for ax, letter, offset in zip(axes, "ab", [-0.42, -0.2]):
-        ax.text(offset, 1.06, letter, transform=ax.transAxes, fontsize=10,
+    for ax, letter, offset, height in zip(axes, "ab", [-0.42, -0.2],
+                                          [1.36, 1.43]):
+        ax.text(offset, height, letter, transform=ax.transAxes, fontsize=10,
                 fontweight="bold", va="bottom", ha="left")
 
     return fig

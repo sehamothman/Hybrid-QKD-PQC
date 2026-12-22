@@ -1,3 +1,33 @@
+# Performance experiments for the two hybrid key combiners (XOR and HKDF Cascade)
+#
+# Both tests use random 32-byte values as the QKD key and the PQC key, so that
+# only the cost of the combiner itself is measured.
+#
+# Test 1: Execution time
+#   Question : how long does one call of each combiner take?
+#   Method   : 100 warm-up calls per combiner, then 10,000 rounds. Each round
+#              uses a fresh random key pair and times both combiners with a
+#              nanosecond clock. The order alternates every round so that
+#              neither combiner always runs first.
+#   Reported : mean, median, standard deviation, minimum, maximum and the
+#              95th percentile, in microseconds.
+#   Output   : results/execution_times.csv      (every timed call)
+#              results/performance_summary.csv  (the summary table)
+#              results/execution_time.png       (bar chart of the mean)
+#
+# Test 2: Memory allocation
+#   Question : how much memory does one call of each combiner use?
+#   Method   : 100 calls per combiner, each traced with tracemalloc. The
+#              median of the peak values is reported.
+#   Output   : added to results/performance_summary.csv
+#              results/memory_usage.png         (bar chart)
+#
+# Note: timings depend on the machine and include Python overhead. A single
+# slow call can raise the mean, so the median describes a typical call better.
+# tracemalloc counts Python allocations only, not memory used inside OpenSSL
+# during HKDF.
+
+#execution_times.csv, performance_summary.csv, execution_time.png, memory_usage.png
 
 import time
 import secrets

@@ -1,3 +1,7 @@
+# The big picture : use already implemented libraries.
+#keygen makes a pair of keys.
+#encaps locks a secret.
+#decaps unlocks it.
 
 from pqcrypto.kem.ml_kem_768 import (
     keygen,

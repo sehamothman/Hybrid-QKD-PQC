@@ -1,4 +1,33 @@
+# Security experiments for the two hybrid key combiners (XOR and HKDF Cascade)
+#
+# Both tests use random 32-byte values as the QKD key and the PQC key.
+#
+# Test 1: Avalanche effect
+#   Question : if one bit of an input key is flipped, how many bits of the
+#              hybrid key change?
+#   Method   : 10,000 random key pairs. For each pair, one random bit of the
+#              QKD key is flipped, then one random bit of the PQC key, and the
+#              changed output bits are counted (Hamming distance).
+#   Ideal    : about 50 % of the 256 output bits change.
+#   Output   : results/avalanche_results.csv   (every trial)
+#              results/avalanche_summary.csv   (mean, std, min, max)
+#              results/avalanche.png           (bar chart)
+#
+# Test 2: Key compromise demonstration
+#   Question : can an attacker rebuild the hybrid key with only one of the
+#              two input keys?
+#   Method   : one random key pair and three scenarios:
+#                1. QKD key known, PQC key guessed at random
+#                2. PQC key known, QKD key guessed at random
+#                3. both keys known
+#   Expected : False, False, True for both combiners.
+#   Output   : printed on screen only.
+#
+# Note: these tests show how the combiners behave. They are not a proof of
+# cryptographic security, and Test 2 uses a single random guess.
 
+
+# avalanche_results.csv, avalanche_summary.csv, avalanche.png
 import secrets
 import pandas as pd
 import matplotlib.pyplot as plt
